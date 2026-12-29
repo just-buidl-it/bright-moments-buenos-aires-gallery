@@ -1,5 +1,5 @@
 export { default as Welcome } from './welcome'
 export { default as Frame } from './frame'
-export { default as Loading } from './loading'
-export { default as Tunnel } from './tunnel'
+export { default as Room } from './room'
+export { default as Compass } from './compass'
 export { default as Info } from './info'

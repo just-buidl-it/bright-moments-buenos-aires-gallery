@@ -53,8 +53,8 @@ const Welcome = ({ onEnter, isLeaving, fadeOut }: Props) => {
         {seenWelcome ? 'Return to full screen' : 'Enter full screen'}
       </button>
       <p css={styles.controls}>
-        Move to the left or right edge, or use the arrow keys, to change pieces.{'\n'}
-        Move to the bottom right corner, or press i, to read about one.
+        Rest your mouse anywhere along the edge of the screen to turn to that part of the room, or use the arrow keys.{'\n'}
+        Click a piece, or press i, to read about it.
       </p>
     </motion.div>
   )
