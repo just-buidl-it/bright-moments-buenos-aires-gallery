@@ -63,10 +63,7 @@ const Frame = ({ scriptInfo, script, tokenData, angle, yaw, windowSize, viewInfo
           ref={iframe}
           id={`art-${tokenData.tokenId}`}
           title="Artwork"
-          // the scripts come from the chain: keep them away from the gallery page, and let browsers
-          // run them in their own process so slow ones don't freeze it
           sandbox="allow-scripts"
-          // restart the art when its size changes, as not every script handles resizing
           key={`${Math.round(width)}x${Math.round(height)}`}
           srcDoc={buildTemplate(scriptInfo.type, tokenData, script)}
           css={styles.iframe(height, width)}

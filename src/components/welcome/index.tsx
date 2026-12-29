@@ -6,7 +6,7 @@ import styles from './styles'
 interface Props {
   onEnter: () => void,
   isLeaving: boolean,
-  fadeOut: number, // seconds
+  fadeOut: number,
 }
 
 const Welcome = ({ onEnter, isLeaving, fadeOut }: Props) => {
@@ -31,7 +31,6 @@ const Welcome = ({ onEnter, isLeaving, fadeOut }: Props) => {
       css={styles.container}
       initial={{ opacity: 0 }}
       animate={{ opacity: isLeaving ? 0 : 1 }}
-      // when coming back, wait for the window to finish leaving full screen
       transition={isLeaving
         ? { duration: fadeOut, ease: 'easeInOut' }
         : { duration: 1.2, delay: seenWelcome ? 0.5 : 0, ease: 'easeInOut' }}

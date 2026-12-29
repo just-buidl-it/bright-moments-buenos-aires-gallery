@@ -9,12 +9,9 @@ import useCollection from '../hooks/useCollection';
 import { angleBetween, LOADING_SPEED, turnSpring, WALL_FADE_IN, WALL_FADE_OUT } from '../config/room';
 import styles from './styles';
 
-// The switch to full screen happens on a black screen: the greeting fades out, then the art fades in.
-// Keep FADE_OUT under a second, as browsers only allow full screen shortly after a click.
 const FADE_OUT = 0.7;
 const FADE_IN = { duration: 2, delay: 0.5, ease: 'easeInOut' } as const;
 
-// wait before loading art, so that pieces passed by quickly are never loaded
 const LOAD_DELAY = 200;
 
 const Gallery: React.FC = () => {
@@ -30,18 +27,16 @@ const Gallery: React.FC = () => {
 
   const step = 360 / data.length;
   const [facing, setFacing] = useState(0);
-  // art that is running: the piece the visitor faces, and while turning the one they came from
   const [hung, setHung] = useState([0]);
+  const [waitingFor, setWaitingFor] = useState<number>();
   const yaw = useMotionValue(0);
   const wall = useMotionValue(1);
 
-  // the latest values, for callbacks of animations and timers
   const target = useRef(0);
   const ready = useRef(new Set<number>());
   const isTurning = useRef(false);
   const isSpinning = useRef(false);
   const loadTimeout = useRef<number | undefined>(undefined);
-  // ignore navigation until the first piece appears, so that nobody misses it
   const hasStarted = useRef(false);
 
   const hideWall = () => {
@@ -69,6 +64,7 @@ const Gallery: React.FC = () => {
     target.current = index;
     setFacing(index);
     setViewInfo(false);
+    setWaitingFor(ready.current.has(index) ? undefined : index);
     animate(wall, 1, WALL_FADE_IN);
     face(index);
     window.clearTimeout(loadTimeout.current);
@@ -91,11 +87,10 @@ const Gallery: React.FC = () => {
       setViewInfo(false);
       return undefined;
     }
-    // only once the gallery is open, so the greeting doesn't change while entering full screen
     setSeenWelcome();
     setIsEntering(false);
-    // look around the empty room until the art is ready
     ready.current.clear();
+    setWaitingFor(undefined);
     setHung([target.current]);
     wall.set(1);
     isSpinning.current = true;
@@ -124,7 +119,6 @@ const Gallery: React.FC = () => {
   const onClick = (e: React.MouseEvent) => {
     const index = pieceAt(e.clientX, e.clientY, data.length);
     if (index !== undefined) turnTo(index);
-    // don't close the description when selecting its text
     else if (!window.getSelection()?.toString()) setViewInfo((v) => !v);
   }
 
@@ -132,7 +126,6 @@ const Gallery: React.FC = () => {
     if (isEntering) return;
     setIsEntering(true);
     await new Promise((resolve) => { setTimeout(resolve, FADE_OUT * 1000); });
-    // bring the greeting back if the browser refuses
     if (!await requestFullScreen()) setIsEntering(false);
   }
 
@@ -149,7 +142,7 @@ const Gallery: React.FC = () => {
     >
       <Room
         aspectRatios={data.map(({ scriptInfo }) => scriptInfo?.aspectRatio)}
-        facing={facing}
+        waitingFor={waitingFor}
         yaw={yaw}
         opacity={wall}
         windowSize={windowSize}

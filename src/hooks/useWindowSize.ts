@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 
 const getSize = () => ({ height: window.innerHeight, width: window.innerWidth });
 
-// Waits for resizing to settle, as entering full screen resizes in several steps
 const useWindowSize = () => {
   const [size, setSize] = useState(getSize);
 

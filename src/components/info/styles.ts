@@ -1,7 +1,6 @@
 import { css } from '@emotion/react'
 
 const styles = {
-  /* right half of the screen; long descriptions scroll */
   container: css`
     box-sizing: border-box;
     display: flex;
@@ -14,7 +13,6 @@ const styles = {
     overflow-y: auto;
   `,
   text: css`
-    /* auto margins center short text without cutting off the top of long text */
     margin: auto;
     max-width: 60ch;
     text-align: center;

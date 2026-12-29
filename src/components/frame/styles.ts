@@ -20,7 +20,6 @@ const styles = {
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    /* let the gallery see mouse movement over the art */
     pointer-events: none;
   `,
 };
