@@ -26,15 +26,34 @@ const Gallery: React.FC = () => {
   const [direction, setDirection] = useState<'forward' | 'backward'>('forward');
   const [seenWelcome, isMobile, isSmall] = useGalleryContext(['seenWelcome', 'isMobile', 'isSmall']);
   const [index, setIndex] = useState(0);
+  const { data } = useCollection();
+  const piece = data[index];
+  const isReady = Boolean(piece.scriptInfo && piece.hash && piece.script);
+
+  // AnimatePresence freezes if the piece changes again mid-exit, so ignore navigation until it finishes
+  const isExiting = useRef(false);
+
+  const navigate = (newDirection: 'forward' | 'backward') => {
+    const nextIndex = newDirection === 'forward'
+      ? min([index + 1, data.length - 1]) as number
+      : max([index - 1, 0]) as number;
+    if (isExiting.current || nextIndex === index) return;
+    isExiting.current = isReady;
+    // set direction first so exit animation is in the right direction
+    setDirection(newDirection);
+    setTimeout(() => setIndex(nextIndex), 5);
+  }
+
+  useEffect(() => {
+    // the loading screen replaces the frame without an exit animation
+    if (!isReady) isExiting.current = false;
+  }, [isReady])
 
   useEffect(() => {
     if (zone === 1) {
-      // set direction first so exit animation is in the right direction
-      setDirection('backward');
-      setTimeout(() => setIndex(max([index - 1, 0]) as number), 5);
+      navigate('backward');
     } else if (zone == 2) {
-      setDirection('forward');
-      setTimeout(() => setIndex(min([index + 1, 10]) as number), 5);
+      navigate('forward');
     }
     if (zone == 0) {
       // details
@@ -44,31 +63,28 @@ const Gallery: React.FC = () => {
     }
   }, [zone])
 
-  const { data, isError, isLoading } = useCollection();
   const { requestFullScreen, fullscreen } = useFullScreen(ref);
-  console.log(data)
   useHotspots(conditions, setZone, ref);
   // fullscreen && 
-  // console.log({ viewInfo, index })
-  // console.log(data[index].projectDetails)
   // if ( seenWelcome && !isMobile && !isSmall) {
     return (
       <div
         ref={ref}
         css={styles.container} onClick={requestFullScreen}
       >
-        {/* {!isLoading && !isError ? */}
-          {/* // <AnimatePresence initial={false} mode="wait"> */}
+        {isReady ? (
+          <AnimatePresence initial={false} mode="wait" onExitComplete={() => { isExiting.current = false; }}>
             <Frame
               direction={direction}
-              key={data[0].tokenId}
-              script={data[0].script}
-              tokenData={{ hash: data[0].hash, tokenId: data[0].tokenId }} 
-              scriptInfo={data[0].scriptInfo} 
-              viewInfo={viewInfo} 
-              projectDetails={data[0].projectDetails} 
+              key={piece.tokenId}
+              script={piece.script}
+              tokenData={{ hash: piece.hash, tokenId: piece.tokenId }}
+              scriptInfo={piece.scriptInfo}
+              viewInfo={viewInfo}
+              projectDetails={piece.projectDetails}
             />
-          {/* // </AnimatePresence> : <Loading />} */}
+          </AnimatePresence>
+        ) : <Loading />}
       </div>
     )
   // }

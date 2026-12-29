@@ -2,7 +2,7 @@ const basic = (data: string, script: string, config: { dependencyUrl?: string, p
   let template = `<html>
   <head>
     <script>${data}</script>
-    ${config.dependencyUrl && `<script src="${config.dependencyUrl}"></script>`}
+    ${config.dependencyUrl ? `<script src="${config.dependencyUrl}"></script>` : ''}
     <meta charset="utf-8">
     <style type="text/css">
       body {
