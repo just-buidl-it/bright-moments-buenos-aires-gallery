@@ -8,7 +8,7 @@ const Info = ({ data }) => (
     initial={{ scale: 0 }}
     animate={{ scale: 1 }}
     exit={{ scale: 0 }}
-    transition={{ duration: 5 }}
+    transition={{ duration: 1.2 }}
   >
     <motion.h3 css={styles.text}>{data}</motion.h3>
   </motion.div>

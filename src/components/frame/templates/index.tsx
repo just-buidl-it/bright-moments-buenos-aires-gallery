@@ -2,6 +2,8 @@ import basic from './basic'
 
 const buildTemplate = (dependency, tokenData, projectScript) => {
   tokenData = `let tokenData = ${JSON.stringify(tokenData)}`
+  // some scripts load images from ipfs.io, which rate limits heavily
+  projectScript = projectScript.replaceAll('https://ipfs.io/ipfs/', 'https://gateway.pinata.cloud/ipfs/')
   switch (dependency) {
     case "p5js":
       return basic(tokenData, projectScript, { dependencyUrl: "https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.0.0/p5.min.js" })

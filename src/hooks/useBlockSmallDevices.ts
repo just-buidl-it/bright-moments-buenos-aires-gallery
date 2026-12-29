@@ -11,7 +11,7 @@ const useBlockSmallDevices = () => {
 
   useEffect(() => {
     const update = () => {
-      if (window.innerHeight < 700 || window.innerWidth < 700) {
+      if (window.screen.height < 700 || window.screen.width < 700) {
         if (!isSmall) {
           setIsSmall(true)
         }

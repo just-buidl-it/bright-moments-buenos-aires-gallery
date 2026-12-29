@@ -1,67 +1,49 @@
-import { useContractReads } from 'wagmi'
+import { useReadContracts } from 'wagmi'
 import brightMomentsAbi from '../../../abis/brightMoments';
 
-export const useBuenosAiresCollection = (address, tokenConfig) => {
-  const tokenId = `${tokenConfig.projectId}${tokenConfig.workId}`
-  const { data: metaData, isError: isMetadataError, isLoading: isLoadingMetadata, ...rest } = useContractReads({
+interface TokenConfig {
+  projectId: string,
+  workId: string,
+}
+
+// Token data and scripts don't change, so never refetch once loaded
+const query = { staleTime: Infinity, gcTime: Infinity };
+
+export const useArtBlocksCollection = (contractAddress: string, { projectId, workId }: TokenConfig) => {
+  const contract = { address: contractAddress as `0x${string}`, abi: brightMomentsAbi } as const;
+  const tokenId = `${projectId}${workId}`
+
+  // allowFailure: false makes a failed read an error, so it is retried instead of leaving gaps in the art script
+  const { data: metaData, isError: isMetadataError, isLoading: isLoadingMetadata } = useReadContracts({
+    allowFailure: false,
     contracts: [
-      {
-        address,
-        abi: brightMomentsAbi,
-        functionName: 'projectScriptInfo',
-        args: [tokenConfig.projectId]
-      },
-      {
-        address,
-        abi: brightMomentsAbi,
-        functionName: 'tokenIdToHash',
-        args: [BigInt(tokenId)]
-      },
-      {
-        address,
-        abi: brightMomentsAbi,
-        functionName: 'projectDetails',
-        args: [tokenConfig.projectId]
-      }
+      { ...contract, functionName: 'projectScriptInfo', args: [BigInt(projectId)] },
+      { ...contract, functionName: 'tokenIdToHash', args: [BigInt(tokenId)] },
+      { ...contract, functionName: 'projectDetails', args: [BigInt(projectId)] },
     ],
+    query,
   })
-  console.log({ metaData, rest }, [
-    {
-      address,
-      abi: brightMomentsAbi,
-      functionName: 'projectScriptInfo',
-      args: [tokenConfig.projectId]
-    },
-    {
-      address,
-      functionName: 'tokenIdToHash',
-      args: [BigInt(tokenId)]
-    },
-    {
-      address,
-      functionName: 'projectDetails',
-      args: [tokenConfig.projectId]
-    }
-  ])
-  const { data: scripts, isError, isLoading } = useContractReads({
-    contracts: Array.from(Array(metaData && metaData[0]?.result ? Number(metaData[0]?.result[1]) : 0).keys()).map((idx) => ({
-      address,
-      abi: brightMomentsAbi,
-      functionName: 'projectScriptByIndex',
-      args: [BigInt(tokenConfig.projectId), idx]
-    }))
+  const [scriptInfo, hash, projectDetails] = metaData ?? [];
+
+  const { data: scripts, isError, isLoading } = useReadContracts({
+    allowFailure: false,
+    // bytes of calldata per call: about two script chunks, as some RPC nodes reject replies over 100kB
+    batchSize: 200,
+    contracts: Array.from({ length: Number(scriptInfo?.[1] ?? 0) }, (_, idx) => (
+      { ...contract, functionName: 'projectScriptByIndex', args: [BigInt(projectId), BigInt(idx)] } as const
+    )),
+    query,
   })
-  console.log(scripts, isError, isLoading)
+
   const data = {
-    scriptInfo: metaData?.[0]?.result?.[0] ? JSON.parse(metaData[0].result[0]) : undefined,
-    hash: metaData && metaData[1]?.result,
+    scriptInfo: scriptInfo?.[0] ? JSON.parse(scriptInfo[0]) : undefined,
+    hash,
     tokenId,
-    script: scripts && scripts.reduce((acc, { result }) => acc + (result || ''), ''),
-    projectDetails: metaData && metaData[2]?.result?.join('\n\n')
+    script: scripts?.join(''),
+    projectDetails: projectDetails?.filter(Boolean).join('\n\n'),
   }
 
   return { data, isError: isError || isMetadataError, isLoading: isLoading || isLoadingMetadata }
-
 }
 
-export default useBuenosAiresCollection;
+export default useArtBlocksCollection;

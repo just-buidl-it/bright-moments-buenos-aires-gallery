@@ -2,7 +2,7 @@ import { wagmi } from "../clients"
 import config from '../config'
 
 const useCollection = () => {
-  const { queries: { useArtBlocksCollection, usePaperWorks } } = wagmi;
+  const { queries: { useArtBlocksCollection } } = wagmi;
   const { data: data1, isError: isError1, isLoading: isLoading1 } = useArtBlocksCollection(config.contracts.brightMomentsAddress, config.tokenIds.deliriumBlooms)
   const { data: data2, isError: isError2, isLoading: isLoading2 } = useArtBlocksCollection(config.contracts.brightMomentsAddress, config.tokenIds.cuadro)
   const { data: data3, isError: isError3, isLoading: isLoading3 } = useArtBlocksCollection(config.contracts.brightMomentsAddress, config.tokenIds.desdeLejos)
@@ -14,7 +14,6 @@ const useCollection = () => {
   const { data: data6, isError: isError6, isLoading: isLoading6 } = useArtBlocksCollection(config.contracts.brightMomentsAddress, config.tokenIds.soulsFromGaia)
   const { data: paperWorkData, isError: isPaperWorkError, isLoading: isPaperWorkLoading } = useArtBlocksCollection(config.contracts.paperWorksAddress, config.tokenIds.paperWork)
   const { data: cryptoPatagonianData, isError: isCryptoPatagonianError, isLoading: isCryptoPatagonianLoading } = useArtBlocksCollection(config.contracts.cryptoCitizens, config.tokenIds.cryptoPatagonian)
-  console.log({ data1 })
   return {
     data: [
       data1,
@@ -41,7 +40,7 @@ const useCollection = () => {
       isError9,
       isPaperWorkError,
       isCryptoPatagonianError,
-    ].reduce(e => e),
+    ].some(Boolean),
     isLoading: [
       isLoading1,
       isLoading2,
@@ -54,7 +53,7 @@ const useCollection = () => {
       isLoading9,
       isPaperWorkLoading,
       isCryptoPatagonianLoading,
-    ].reduce((l) => l)
+    ].some(Boolean)
   }
 }
 

@@ -1,23 +1,15 @@
 import React from 'react';
-import { WagmiConfig } from 'wagmi'
-import config from './clients/wagmi/config'
+import { createRoot } from 'react-dom/client';
+import EthereumProvider from './clients/wagmi/provider'
 import Gallery from './gallery';
 import GalleryContext from './context';
 
-const App = () => {
-  return (
-    <WagmiConfig config={config}>
-      <GalleryContext>
-        <style>
-          {`@import url('https://fonts.googleapis.com/css2?family=Fragment+Mono&display=swap');`}
-        </style>
-        <Gallery />
-      </GalleryContext>
-    </WagmiConfig>
-  )
-}
+const App = () => (
+  <EthereumProvider>
+    <GalleryContext>
+      <Gallery />
+    </GalleryContext>
+  </EthereumProvider>
+)
 
-// Separate state from views
-// loading iframe
-// info
-// interactions
+createRoot(document.getElementById('root') as HTMLElement).render(<App />);

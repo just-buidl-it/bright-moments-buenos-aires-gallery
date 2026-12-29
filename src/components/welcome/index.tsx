@@ -1,20 +1,10 @@
-import React, { useRef, useEffect, useState } from 'react';
+import React from 'react';
 import { useGalleryContext } from '../../context';
 import styles from './styles'
 
-const Welcome = () => {
-  const ref = useRef(null);
-  const [fadeOut, setFadeOut] = useState(false)
-  const [setSeenWelcome, isMobile, isSmall] = useGalleryContext(['setSeenWelcome', 'isMobile', 'isSmall']);
-
-  useEffect(() => {
-    setTimeout(() => {
-      setFadeOut(true);
-    }, 5000)
-    setTimeout(() => {
-      setSeenWelcome()
-    }, 5001)
-  }, [])
+const Welcome = ({ onEnter }: { onEnter: () => void }) => {
+  const [seenWelcome] = useGalleryContext(['seenWelcome']);
+  const [isMobile, isSmall] = useGalleryContext(['isMobile', 'isSmall']);
 
   if (isMobile || isSmall) {
     return <div css={styles.container}>
@@ -30,14 +20,27 @@ const Welcome = () => {
   }
 
   return (
-    <div ref={ref} css={styles.container}>
-      <div css={styles.fadeOut(fadeOut)}>
-        <h1 css={styles.text}>Welcome</h1>
-        <p css={styles.text}>This gallery is designed for you to take your time.</p>
-        <p css={styles.text}>It contains 10 pieces from the Bright Moments Buenos Aires Collection.</p>
-        <p css={styles.text}>Each one is a unique work of art algorithmically generated on Saturday November 4, 2023  and stored on the Ethereum block chain.</p>
-        <p css={styles.text}>Please enjoy navigating the gallery and discovering my Bright Moment Buenos Aires collection</p>
-      </div>
+    <div css={styles.container}>
+      {seenWelcome ? (
+        <>
+          <h1 css={styles.text}>The gallery is intended to be appreciated without distractions</h1>
+        </>
+      ) : (
+        <>
+          <h1 css={styles.text}>Welcome</h1>
+          <p css={styles.text}>This gallery is designed for you to take your time.</p>
+          <p css={styles.text}>It contains 10 pieces from the Bright Moments Buenos Aires Collection and a CryptoPatagonian.</p>
+          <p css={styles.text}>Each one is a unique work of art algorithmically generated on Saturday November 4, 2023  and stored on the Ethereum block chain.</p>
+          <p css={styles.text}>Please enjoy navigating the gallery and discovering my Bright Moment Buenos Aires collection</p>
+        </>
+      )}
+      <button type="button" autoFocus css={styles.button} onClick={onEnter}>
+        {seenWelcome ? 'Return to full screen' : 'Enter full screen'}
+      </button>
+      <p css={styles.controls}>
+        Move to the left or right edge, or use the arrow keys, to change pieces.{'\n'}
+        Move to the bottom right corner, or press i, to read about one.
+      </p>
     </div>
   )
 }

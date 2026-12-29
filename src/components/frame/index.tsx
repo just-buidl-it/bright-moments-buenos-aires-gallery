@@ -1,53 +1,40 @@
 import React, { useMemo } from 'react';
 import { motion } from 'framer-motion';
 import Info from '../info';
-import { getDimensions } from './helpers';
+import useWindowSize from '../../hooks/useWindowSize';
+import { getDimensions, getInfoScale } from './helpers';
 import buildTemplate from './templates';
 import styles from './styles';
 
-const INITIAL_DEFAULT = '150%';
-
 const Frame = ({ scriptInfo, script, tokenData, direction, viewInfo, projectDetails }) => {
-  let { height, width } = useMemo(() => getDimensions(scriptInfo?.aspectRatio, viewInfo), [scriptInfo?.aspectRatio, viewInfo])
-  let initial = INITIAL_DEFAULT;
-  let animateX = '-50%'
-  let animateY = '-50%'
-  let final = "-150%"
-  let scale = 1;
-  if (direction == 'backward') {
-    initial = final
-    final = "150%"
-  }
-  if (viewInfo) {
-    scale = 0.75;
-    if (height < width) {
-      animateX = '-75%'
-    } else {
-      animateY = '-75%'
-    }
-  }
-  console.log({ scriptInfo })
+  const windowSize = useWindowSize();
+  const { height, width } = useMemo(() => getDimensions(windowSize, scriptInfo?.aspectRatio), [windowSize, scriptInfo?.aspectRatio])
+  const isBackward = direction === 'backward';
   return (
     <motion.div
-      css={styles.container(height, width)}
-      initial={{ x: initial, y: animateY }}
-      animate={{ x: animateX, y: animateY, scale }}
-      exit={{ x: final, y: animateY }}
-      transition={{ duration: 3 }}
+      css={styles.container}
+      initial={{ x: isBackward ? '-150%' : '150%', y: '-50%' }}
+      animate={{ x: '-50%', y: '-50%' }}
+      exit={{ x: isBackward ? '150%' : '-150%', y: '-50%' }}
+      transition={{ duration: 1.2, ease: 'easeInOut' }}
     >
-      <iframe
-        id="art-frame"
-        key={tokenData}
-        srcDoc={scriptInfo?.type && script ? buildTemplate(scriptInfo?.type, tokenData, script) : ''}
-        css={styles.iframe(height, width)}
-
-      />
-      {viewInfo ? <Info key={`${tokenData.tokenId}-info`} data={projectDetails} />
-        : null
-      }
+      <motion.div
+        css={styles.art}
+        initial={false}
+        animate={viewInfo ? { x: '-25%', scale: getInfoScale(windowSize.width, width) } : { x: '0%', scale: 1 }}
+        transition={{ duration: 1.2, ease: 'easeInOut' }}
+      >
+        <iframe
+          id="art-frame"
+          // restart the art when its size changes, as not every script handles resizing
+          key={`${tokenData.tokenId}-${Math.round(width)}x${Math.round(height)}`}
+          srcDoc={scriptInfo?.type && script ? buildTemplate(scriptInfo.type, tokenData, script) : ''}
+          css={styles.iframe(height, width)}
+        />
+      </motion.div>
+      {viewInfo ? <Info key={`${tokenData.tokenId}-info`} data={projectDetails} /> : null}
     </motion.div>
   )
-
 }
 
 export default Frame;

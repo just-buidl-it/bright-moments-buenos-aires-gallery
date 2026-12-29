@@ -1,13 +1,18 @@
+const MARGIN = 100;
 
-export const getDimensions = (aspectRatio: string, viewInfo: boolean) => {
-  const ratio = eval(aspectRatio);
-  const windowHeight = viewInfo ? (window.innerHeight - 100) : window.innerHeight - 100
-  const windowWidth = viewInfo ? (window.innerWidth - 100) : window.innerWidth - 100
-  let height = windowHeight;
-  let width = windowWidth * ratio;
-  if (ratio > 1) {
-    height = windowHeight;
-    width = windowWidth / ratio;
-  }
-  return { height, width };
+// Aspect ratios are stored on chain as a number, "0.5625" or "3/2"
+export const parseAspectRatio = (aspectRatio?: string | number): number => {
+  const [width, height = 1] = String(aspectRatio ?? 1).split('/').map(Number);
+  const ratio = width / height;
+  return Number.isFinite(ratio) && ratio > 0 ? ratio : 1;
 }
+
+// Largest box with the given aspect ratio that fits in the window
+export const getDimensions = (windowSize: { height: number, width: number }, aspectRatio?: string | number) => {
+  const ratio = parseAspectRatio(aspectRatio);
+  const height = Math.min(windowSize.height - MARGIN, (windowSize.width - MARGIN) / ratio);
+  return { height, width: height * ratio };
+}
+
+// Scale that fits the art in the left half of the window, next to its description
+export const getInfoScale = (windowWidth: number, width: number) => Math.min(0.75, (windowWidth / 2 - MARGIN) / width);

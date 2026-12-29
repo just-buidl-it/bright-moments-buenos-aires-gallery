@@ -1,5 +1,4 @@
 import React, { createContext, useContext, useState } from 'react';
-import useSessionStorage from './hooks/sessionStorage';
 import useBlockSmallDevices from '../hooks/useBlockSmallDevices';
 
 interface State {
@@ -24,12 +23,10 @@ export function useGalleryContext<K extends keyof State>(keys: K[]): State[K][] 
 const GalleryContext = ({ children }) => {
   const [fullscreen, setFullscreen] = useState(false);
   const { isMobile, isSmall } = useBlockSmallDevices();
-  const { getSessionStorage, setSessionStorage } = useSessionStorage();
 
-  const setSeenWelcome = () => {
-    setSessionStorage('seenWelcome', true)
-  }
-  const seenWelcome = getSessionStorage('seenWelcome', false)
+  const [seenWelcome, setSeenWelcomeState] = useState(false);
+
+  const setSeenWelcome = () => setSeenWelcomeState(true);
   return (
     <Context.Provider value={{
       seenWelcome, setSeenWelcome, fullscreen, setFullscreen, isMobile, isSmall,

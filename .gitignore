@@ -7,3 +7,4 @@ storybook-static/
 .env.*
 *.log
 .DS_Store
+.storybook/storybook.lock

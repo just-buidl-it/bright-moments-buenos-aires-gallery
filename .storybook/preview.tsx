@@ -1,7 +1,6 @@
 import React from 'react';
-import type { Preview } from "@storybook/react";
-import { WagmiConfig } from 'wagmi'
-import config from '../src/clients/wagmi/config'
+import type { Preview } from "@storybook/react-vite";
+import EthereumProvider from '../src/clients/wagmi/provider'
 import GalleryContext from '../src/context';
 
 const preview: Preview = {
@@ -17,11 +16,11 @@ const preview: Preview = {
   },
   decorators: [
     (Story) => (
-      <WagmiConfig config={config}>
+      <EthereumProvider>
         <GalleryContext>
         <Story />
         </GalleryContext>
-      </WagmiConfig>
+      </EthereumProvider>
     )
   ],
 };
