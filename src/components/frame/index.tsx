@@ -17,12 +17,13 @@ interface Props {
   windowSize: { height: number, width: number },
   viewInfo: boolean,
   onReady: () => void,
+  onRemoved: () => void,
 }
 
-const Frame = ({ scriptInfo, script, tokenData, angle, yaw, windowSize, viewInfo, onReady }: Props) => {
+const Frame = ({ scriptInfo, script, tokenData, angle, yaw, windowSize, viewInfo, onReady, onRemoved }: Props) => {
   const iframe = useRef<HTMLIFrameElement>(null);
-  const latestOnReady = useRef(onReady);
-  latestOnReady.current = onReady;
+  const callbacks = useRef({ onReady, onRemoved });
+  callbacks.current = { onReady, onRemoved };
   const { height, width } = useMemo(() => getDimensions(windowSize, scriptInfo.aspectRatio), [windowSize, scriptInfo.aspectRatio])
 
   const loaded = useMotionValue(0);
@@ -38,8 +39,9 @@ const Frame = ({ scriptInfo, script, tokenData, angle, yaw, windowSize, viewInfo
       if (isReady) return;
       isReady = true;
       animate(loaded, 1, ART_FADE_IN);
-      latestOnReady.current();
+      callbacks.current.onReady();
     }
+    if (loaded.get() > 0) ready();
     const onMessage = (e: MessageEvent) => {
       if (e.data === ART_READY && e.source === iframe.current?.contentWindow) ready();
     }
@@ -48,6 +50,7 @@ const Frame = ({ scriptInfo, script, tokenData, angle, yaw, windowSize, viewInfo
     return () => {
       clearTimeout(timeout);
       window.removeEventListener('message', onMessage);
+      callbacks.current.onRemoved();
     }
   }, [loaded])
 

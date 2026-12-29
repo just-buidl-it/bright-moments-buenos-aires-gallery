@@ -1,4 +1,5 @@
 import React from 'react';
+import { HUES } from '../../config/room';
 import styles from './styles';
 
 interface Props {
@@ -18,7 +19,7 @@ const Compass = ({ count, facing, pointedAt, visible }: Props) => (
       return (
         <div
           key={index}
-          css={styles.dot(index === facing, index === pointedAt)}
+          css={styles.glow(HUES[index % HUES.length], Math.abs(x) > Math.abs(y), index === facing, index === pointedAt)}
           style={{ left: `${50 + (x / edge) * 50}%`, top: `${50 + (y / edge) * 50}%` }}
         />
       )

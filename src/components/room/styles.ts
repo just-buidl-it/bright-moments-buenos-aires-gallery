@@ -2,12 +2,6 @@ import { css, keyframes } from '@emotion/react'
 
 export const DEPTH_COUNT = 7;
 const DEPTH_TIME = 10;
-const DEPTH_DELAY = 1.8;
-
-const appear = keyframes`
-  from { opacity: 0; }
-  to { opacity: 1; }
-`
 
 const recede = keyframes`
   0% { transform: scale(1); opacity: 0; }
@@ -39,7 +33,6 @@ const styles = {
   depths: css`
     position: absolute;
     inset: 0;
-    animation: ${appear} 1.2s ease-in-out ${DEPTH_DELAY}s both;
   `,
   depth: (index: number) => css`
     box-sizing: border-box;

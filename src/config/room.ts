@@ -25,3 +25,18 @@ export const LOADING_SPEED = 12; // degrees per second
 export const ART_FADE_IN = { duration: 1.6, ease: 'easeInOut' } as const;
 export const WALL_FADE_IN = { duration: 0.6, ease: 'easeOut' } as const;
 export const WALL_FADE_OUT = { duration: 1.4, ease: 'easeInOut' } as const;
+export const ENTRANCE_ANGLE = 40;
+
+export const HUES = [
+  '#8f86e8',
+  '#6fc4ff',
+  '#2b4bff',
+  '#ffab8f',
+  '#c4161c',
+  '#3fbf74',
+  '#ff2fa0',
+  '#f0a020',
+  '#27b3c9',
+  '#a9b8a6',
+  '#ff6a1f',
+];

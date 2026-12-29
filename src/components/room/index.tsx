@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion, MotionValue, useTransform } from 'framer-motion';
+import { AnimatePresence, motion, MotionValue, useTransform } from 'framer-motion';
 import { angleBetween, wallOpacity, wallTransform } from '../../config/room';
 import { getDimensions } from '../frame/helpers';
 import styles, { DEPTH_COUNT } from './styles';
@@ -19,9 +19,14 @@ const OnWall = ({ angle, yaw, windowWidth, children }: OnWallProps) => {
 }
 
 const Depths = () => (
-  <div css={styles.depths}>
+  <motion.div
+    css={styles.depths}
+    initial={{ opacity: 0 }}
+    animate={{ opacity: 1, transition: { delay: 1.8, duration: 1.2 } }}
+    exit={{ opacity: 0, transition: { duration: 0.4 } }}
+  >
     {Array.from({ length: DEPTH_COUNT }, (_, index) => <div key={index} css={styles.depth(index)} />)}
-  </div>
+  </motion.div>
 )
 
 interface Props {
@@ -42,7 +47,9 @@ const Room = ({ aspectRatios, waitingFor, yaw, opacity, windowSize }: Props) => 
           <React.Fragment key={index}>
             <OnWall angle={index * step} yaw={yaw} windowWidth={windowSize.width}>
               <div css={styles.frame} style={{ height, width }}>
-                {index === waitingFor ? <Depths /> : null}
+                <AnimatePresence>
+                  {index === waitingFor ? <Depths /> : null}
+                </AnimatePresence>
               </div>
             </OnWall>
             <OnWall angle={(index + 0.5) * step} yaw={yaw} windowWidth={windowSize.width}>
