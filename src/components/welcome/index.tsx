@@ -1,8 +1,15 @@
 import React from 'react';
+import { motion } from 'framer-motion';
 import { useGalleryContext } from '../../context';
 import styles from './styles'
 
-const Welcome = ({ onEnter }: { onEnter: () => void }) => {
+interface Props {
+  onEnter: () => void,
+  isLeaving: boolean,
+  fadeOut: number, // seconds
+}
+
+const Welcome = ({ onEnter, isLeaving, fadeOut }: Props) => {
   const [seenWelcome] = useGalleryContext(['seenWelcome']);
   const [isMobile, isSmall] = useGalleryContext(['isMobile', 'isSmall']);
 
@@ -20,7 +27,15 @@ const Welcome = ({ onEnter }: { onEnter: () => void }) => {
   }
 
   return (
-    <div css={styles.container}>
+    <motion.div
+      css={styles.container}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: isLeaving ? 0 : 1 }}
+      // when coming back, wait for the window to finish leaving full screen
+      transition={isLeaving
+        ? { duration: fadeOut, ease: 'easeInOut' }
+        : { duration: 1.2, delay: seenWelcome ? 0.5 : 0, ease: 'easeInOut' }}
+    >
       {seenWelcome ? (
         <>
           <h1 css={styles.text}>The gallery is intended to be appreciated without distractions</h1>
@@ -41,7 +56,7 @@ const Welcome = ({ onEnter }: { onEnter: () => void }) => {
         Move to the left or right edge, or use the arrow keys, to change pieces.{'\n'}
         Move to the bottom right corner, or press i, to read about one.
       </p>
-    </div>
+    </motion.div>
   )
 }
 

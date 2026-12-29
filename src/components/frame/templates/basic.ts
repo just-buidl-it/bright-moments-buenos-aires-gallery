@@ -1,7 +1,19 @@
+import { ART_READY } from '../../../config/artReady';
+
+const notifyWhenReady = `
+  window.addEventListener('load', () => {
+    const check = () => {
+      if (document.getElementById('p5_loading')) setTimeout(check, 100);
+      else requestAnimationFrame(() => parent.postMessage('${ART_READY}', '*'));
+    };
+    setTimeout(check);
+  });`
+
 const basic = (data: string, script: string, config: { dependencyUrl?: string, processing?: boolean, canvas?: boolean | string }) => {
   let template = `<html>
   <head>
     <script>${data}</script>
+    <script>${notifyWhenReady}</script>
     ${config.dependencyUrl ? `<script src="${config.dependencyUrl}"></script>` : ''}
     <meta charset="utf-8">
     <style type="text/css">

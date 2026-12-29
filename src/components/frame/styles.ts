@@ -5,8 +5,8 @@ const styles = {
     height: 100%;
     width: 100%;
     position: absolute;
-    top: 50%;
-    left: 50%;
+    top: 0;
+    left: 0;
   `,
   art: css`
     height: 100%;

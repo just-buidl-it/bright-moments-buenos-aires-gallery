@@ -4,13 +4,13 @@ type Condition = (point: { x: number, y: number }) => boolean;
 
 interface Options {
   enabled: boolean,
+  shownAt: RefObject<number | null>,
   // called once the mouse has been in a zone for DWELL_TIME
   onTrigger: (zone: number) => void,
   onLeave: () => void,
 }
 
 const DWELL_TIME = 500;
-// after a trigger, moving the mouse in the same zone can trigger it again, but a parked mouse never does
 const REARM_TIME = 2000;
 const HIDE_CURSOR_TIME = 3000;
 
@@ -31,12 +31,14 @@ const useHotspots = (conditions: Condition[], ref: RefObject<HTMLElement | null>
     const startDwell = () => {
       dwellTimeout = window.setTimeout(() => {
         dwellTimeout = undefined;
+        if (latest.current.shownAt.current === null) return;
         triggeredAt = Date.now();
         latest.current.onTrigger(zone);
       }, DWELL_TIME);
     }
 
     const update = (e: MouseEvent) => {
+      const shownAt = latest.current.shownAt.current;
       const nextZone = conditions.findIndex((c) => c({ x: e.clientX, y: e.clientY }));
       if (nextZone !== zone) {
         window.clearTimeout(dwellTimeout);
@@ -44,8 +46,8 @@ const useHotspots = (conditions: Condition[], ref: RefObject<HTMLElement | null>
         triggeredAt = 0;
         if (zone > -1) latest.current.onLeave();
         zone = nextZone;
-        if (zone > -1) startDwell();
-      } else if (zone > -1 && !dwellTimeout && Date.now() - triggeredAt > REARM_TIME) {
+        if (zone > -1 && shownAt !== null) startDwell();
+      } else if (zone > -1 && !dwellTimeout && shownAt !== null && Date.now() - Math.max(triggeredAt, shownAt) > REARM_TIME) {
         startDwell();
       }
 

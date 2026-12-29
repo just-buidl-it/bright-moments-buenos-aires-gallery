@@ -4,17 +4,19 @@ import { useGalleryContext } from '../context';
 const useFullScreen = () => {
   const [fullscreen, setFullScreen] = useGalleryContext(['fullscreen', 'setFullscreen']);
 
-  // browsers only allow this from a click or key press
+  // Resolves to whether full screen started. Browsers only allow this shortly after a click or key press
   const requestFullScreen = async () => {
     if (!document.fullscreenEnabled) {
       // full screen isn't possible here, so don't lock people out
       setFullScreen(true);
-      return;
+      return true;
     }
     try {
       await document.documentElement.requestFullscreen();
+      return true;
     } catch (error) {
       console.error('Could not enter full screen', error);
+      return false;
     }
   }
 
